@@ -1,0 +1,32 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/covrly/hospital-search:$BUILD_ID', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/covrly/hospital-search:latest', '.']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/covrly/hospital-search:$BUILD_ID']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/covrly/hospital-search:latest']
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'hospital-search'
+      - '--image=us-central1-docker.pkg.dev/$PROJECT_ID/covrly/hospital-search:$BUILD_ID'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--memory=256Mi'
+      - '--cpu=1'
+      - '--timeout=30'
+      - '--port=8080'
+      - '--min-instances=0'
+      - '--max-instances=5'
+
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/covrly/hospital-search:latest'
+
+options:
+  logging: LEGACY
